@@ -14,6 +14,7 @@ extension JsonMapExtension on JsonMap {
   List<String> getPaths() {
     final self = this;
     final result = <String>[];
+    
     for (final k in self.keys) {
       if (self[k] is JsonMap) {
         result.addAll((self[k] as JsonMap).getPaths().map((v) => '$k $v'));
@@ -23,6 +24,7 @@ extension JsonMapExtension on JsonMap {
         result.add(k);
       }
     }
+    
     return result.map((v) => v.trim()).toSet().toList();
   }
 

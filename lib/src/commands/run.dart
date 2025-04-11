@@ -49,16 +49,39 @@ class RunCommmand extends Command {
       stdout.writeln(super.usage);
       return 0;
     } else {
-      final arg = args.join(' ').trim();
+      final argString = args.join(' ').trim();
 
       final pubspec = Pubspec();
       final info = await pubspec.getInfo();
       final scripts = await pubspec.getScripts();
 
       final registry = ScriptsRegistry(scripts);
-
-      stdout.writeln('> $info $arg'.bold());
-      return registry.runScript(arg, extra: extra);
+      
+      // Try to find the best matching script
+      // First try the exact argString as provided
+      final scriptResult = registry.lookup(argString);
+      
+      if (scriptResult != null) {
+        // Script found directly as specified
+        stdout.writeln('> $info $argString'.bold());
+        return registry.runScript(argString, extra: extra);
+      } 
+      
+      // If we have a single argument, it might be a direct script name
+      // which can now be found in the flattened paths
+      if (args.length == 1) {
+        final scriptName = args[0];
+        
+        if (ScriptsRegistry.flattenedScriptPaths.containsKey(scriptName)) {
+          final fullPath = ScriptsRegistry.flattenedScriptPaths[scriptName]!;
+          stdout.writeln('> $info $fullPath'.bold());
+          return registry.runScript(scriptName, extra: extra);
+        }
+      }
+      
+      // If we get here, try to run the script anyway (it might be a direct command)
+      stdout.writeln('> $info $argString'.bold());
+      return registry.runScript(argString, extra: extra);
     }
   }
 }

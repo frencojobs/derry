@@ -163,6 +163,54 @@ release:
 `derry test` will spawn a new derry process to execute, while references won't, reducing the time took to run dart code, and spawn that process.
 But note that references will take a whole line of script. For example, you have to give a separate line for a subcommand, you can't use them together with other scripts or sandwiched in a string.
 
+**Variable Substitution**
+
+Derry supports variable substitution, allowing you to define reusable values and use them throughout your scripts. Variables can be defined at any level of your configuration using the `definitions` key and referenced using the `${variable_name}` syntax.
+
+```yaml
+definitions:
+  env_file: --dart-define-from-file=environments/local.json
+
+run:
+  local: flutter run ${env_file}
+  test: flutter test ${env_file}
+  
+  # Variables can be defined at any level
+  build:
+    definitions:
+      build_args: --release --dart-define=DEBUG=false
+    android: flutter build apk ${env_file} ${build_args}
+    ios: flutter build ios ${env_file} ${build_args}
+```
+
+Variables defined at any level are accessible globally throughout the entire configuration. For more details, see [Variable Substitution Documentation](VARIABLE_SUBSTITUTION.md).
+
+**Direct Script Access**
+
+Scripts can now be executed using just their name, without having to specify the full path. This makes running nested scripts much more convenient.
+
+```yaml
+run:
+  local: flutter run
+build:
+  android:
+    dev: flutter build apk --flavor dev
+```
+
+You can run these scripts using either the full path or just the script name:
+
+```bash
+# Traditional ways
+derry run local
+derry build android dev
+
+# New shorthand ways
+derry local
+derry dev
+```
+
+For more details, see [Variable Substitution Documentation](VARIABLE_SUBSTITUTION.md).
+
 **List available scripts**
 
 Use this command to see what scripts are available in the current configuration.

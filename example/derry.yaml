@@ -1,40 +1,65 @@
 dart: dart
 version: $dart --version
-ping: ping google.com && echo ok # example that stdout is served with stream
-# example for list commands
+definitions:
+  local: --dart-define-from-file=environments/local.json
+  local_android: --dart-define-from-file=environments/local_android.json
+  develop: --dart-define-from-file=environments/develop.json
+  staging: --dart-define-from-file=environments/staging.json
+  production: --dart-define-from-file=environments/production.json
+
+run:
+  local: flutter run ${local}
+  local_android: flutter run ${local_android}
+  dev: flutter run ${develop}
+  staging: flutter run ${staging}
+  prod: flutter run ${production}
+
+# Example that stdout is served with stream
+ping: ping google.com && echo ok
+
+# Example for list commands
 list:
   - echo test
   - echo done
-# example for advanced configurations
+
+# Example for advanced configurations
 multiline:
   (description): "an example for `multiline` scripts usage"
   (scripts): >
     echo test &&
     "false" &&
     echo "this wont be called"
-# example for references
+
+# Example for references
 prep:
   - echo step 1
   - echo step 2
+
 test: # call with derry test
   - $prep
   - echo pub run test
+
 build: # call with derry build
   - \$prep # should not work
   - echo flutter build
+
 nested: # example for nested scripts
   foo:
     - echo bar
   bar:
     - echo baz
+
 watch: dart run build_runner watch
+
 nested_references:
   - $nested:foo
+
 # pre & post scripts
 prewow: echo prewow
 wow: echo wow
 postwow: echo postwow
+
 description:
   (description): example usage for description option
   (scripts):
-    -
+    - echo "example with description"

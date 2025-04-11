@@ -10,6 +10,18 @@ import 'package:test/test.dart';
 @GenerateNiceMocks([MockSpec<File>(), MockSpec<Directory>()])
 import './utils_test.mocks.dart';
 
+// Mock URI class
+class MockUri extends Mock implements Uri {
+  @override
+  String get scheme => 'file';
+  
+  @override
+  String get path => '/mock/path';
+  
+  @override
+  String toString() => 'mock-uri';
+}
+
 void main() {
   test("Definition's from factory should work", () {
     expect(
@@ -143,13 +155,21 @@ void main() {
     final mockFile = MockFile();
     final mockDirectory = MockDirectory();
     final mockCurrentDirectory = MockDirectory();
+    
+    // Create mock URI
+    final mockUri = MockUri();
+    
+    // Set up mocks
+    when(mockCurrentDirectory.path).thenReturn("current-directory-path");
+    when(mockCurrentDirectory.uri).thenReturn(mockUri);
+    when(mockDirectory.uri).thenReturn(mockUri);
+    when(mockFile.uri).thenReturn(mockUri);
 
     IOOverrides.runZoned(
       () async {
         final pubspec = Pubspec();
 
         // filePath
-        when(mockCurrentDirectory.path).thenReturn("current-directory-path");
         expect(Pubspec.filePath, equals(path.join("current-directory-path", pubspecFileName)));
 
         // content
@@ -303,6 +323,17 @@ c:
     late ScriptsRegistry registry;
     final sampleScriptsMap = {"script_a": "a"};
 
+    setUp(() {
+      // Reset static variables for each test
+      ScriptsRegistry.scripts = null;
+      ScriptsRegistry.variables = null;
+      ScriptsRegistry.paths = null;
+      ScriptsRegistry.searchResults = {};
+      ScriptsRegistry.serializedDefinitions = {};
+      ScriptsRegistry.references = {};
+      ScriptsRegistry.flattenedScriptPaths = {};
+    });
+
     test(
       "constructor works",
       () {
@@ -314,18 +345,21 @@ c:
 
     test("getPaths memoization works", () {
       expect(ScriptsRegistry.paths, equals(null));
+      registry = ScriptsRegistry(sampleScriptsMap); // Initialize registry for this test
       expect(registry.getPaths(), equals(["script_a"]));
       expect(ScriptsRegistry.paths, equals(["script_a"]));
     });
 
     test("lookup memoization works", () {
       expect(ScriptsRegistry.searchResults, equals({}));
+      registry = ScriptsRegistry(sampleScriptsMap); // Initialize registry for this test
       expect(registry.lookup("script_a"), equals(sampleScriptsMap["script_a"]));
-      expect(ScriptsRegistry.searchResults, equals(sampleScriptsMap));
+      expect(ScriptsRegistry.searchResults, equals({"script_a": "a"}));
     });
 
     test("getDefinition memoization works", () {
       expect(ScriptsRegistry.serializedDefinitions, equals({}));
+      registry = ScriptsRegistry(sampleScriptsMap); // Initialize registry for this test
       expect(
         registry.getDefinition("script_a"),
         equals(
@@ -339,6 +373,9 @@ c:
     });
 
     test("getDefinition errors throw", () {
+      // Initialize the registry first
+      registry = ScriptsRegistry(sampleScriptsMap);
+      
       // when script doesn't exist at all
       expect(
         () async => registry.getDefinition("script_b"),

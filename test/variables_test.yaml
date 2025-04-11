@@ -1,0 +1,27 @@
+definitions:
+  local: --dart-define-from-file=environments/local.json
+  local_android: --dart-define-from-file=environments/local_android.json
+  develop: --dart-define-from-file=environments/develop.json
+  staging: --dart-define-from-file=environments/staging.json
+  production: --dart-define-from-file=environments/production.json
+
+run:
+  local: flutter run ${local}
+  local_android: flutter run ${local_android}
+  dev: flutter run ${develop}
+  staging: flutter run ${staging}
+  prod: flutter run ${production} 
+  
+build:
+  android:
+    local: flutter build apk ${local}
+    local_android: flutter build apk ${local_android}
+    dev: flutter build apk ${develop}
+    staging: flutter build apk ${staging}
+    prod: flutter build apk ${production}
+  ios:
+    local: flutter build ios ${local} --no-codesign
+    local_android: flutter build ios ${local_android} --no-codesign
+    dev: flutter build ios ${develop} --no-codesign
+    staging: flutter build ios ${staging} --no-codesign
+    prod: flutter build ios ${production} --no-codesign

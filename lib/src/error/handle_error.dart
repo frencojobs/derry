@@ -51,6 +51,11 @@ void handleError(DerryError e) {
       buffer.writeln('$prefix Field `scripts` is not defined in `pubspec.yaml`.');
       break;
 
+    case ErrorCode.variableNotDefined:
+      final variable = e.body['variable'] as String;
+      buffer.writeln('$prefix Variable "\${$variable}" is not defined in the definitions section.');
+      break;
+
     case ErrorCode.invalidScripts:
       buffer.writeln('$prefix Type of field `scripts` is invalid.');
       buffer.writeln('$prefix It should be a map of scripts or a file path.');
@@ -94,7 +99,10 @@ void handleError(DerryError e) {
       buffer.writeln('$prefix Unable to load dynamic library blob at "$path".');
       buffer.writeln('$prefix Origin $origin');
       break;
+
+    default:
+      buffer.writeln('$prefix ${e.body}');
   }
 
-  stderr.write(buffer.toString());
+  stderr.writeln(buffer);
 }

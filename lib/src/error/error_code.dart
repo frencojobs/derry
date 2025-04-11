@@ -32,4 +32,7 @@ enum ErrorCode {
 
   /// throw when a yaml file is not a map
   invalidYamlMap,
+
+  /// throw when a variable is not defined
+  variableNotDefined,
 }

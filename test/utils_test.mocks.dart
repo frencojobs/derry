@@ -56,8 +56,7 @@ class _FakeDirectory_2 extends _i1.SmartFake implements _i2.Directory {
         );
 }
 
-class _FakeFileSystemEntity_3 extends _i1.SmartFake
-    implements _i2.FileSystemEntity {
+class _FakeFileSystemEntity_3 extends _i1.SmartFake implements _i2.FileSystemEntity {
   _FakeFileSystemEntity_3(
     Object parent,
     Invocation parentInvocation,
@@ -77,8 +76,7 @@ class _FakeDateTime_4 extends _i1.SmartFake implements DateTime {
         );
 }
 
-class _FakeRandomAccessFile_5 extends _i1.SmartFake
-    implements _i2.RandomAccessFile {
+class _FakeRandomAccessFile_5 extends _i1.SmartFake implements _i2.RandomAccessFile {
   _FakeRandomAccessFile_5(
     Object parent,
     Invocation parentInvocation,
@@ -233,15 +231,13 @@ class MockFile extends _i1.Mock implements _i2.File {
       ) as _i2.File);
 
   @override
-  _i4.Future<_i2.FileSystemEntity> delete({bool? recursive = false}) =>
-      (super.noSuchMethod(
+  _i4.Future<_i2.FileSystemEntity> delete({bool? recursive = false}) => (super.noSuchMethod(
         Invocation.method(
           #delete,
           [],
           {#recursive: recursive},
         ),
-        returnValue:
-            _i4.Future<_i2.FileSystemEntity>.value(_FakeFileSystemEntity_3(
+        returnValue: _i4.Future<_i2.FileSystemEntity>.value(_FakeFileSystemEntity_3(
           this,
           Invocation.method(
             #delete,
@@ -406,16 +402,13 @@ class MockFile extends _i1.Mock implements _i2.File {
       );
 
   @override
-  _i4.Future<_i2.RandomAccessFile> open(
-          {_i2.FileMode? mode = _i2.FileMode.read}) =>
-      (super.noSuchMethod(
+  _i4.Future<_i2.RandomAccessFile> open({_i2.FileMode? mode = _i2.FileMode.read}) => (super.noSuchMethod(
         Invocation.method(
           #open,
           [],
           {#mode: mode},
         ),
-        returnValue:
-            _i4.Future<_i2.RandomAccessFile>.value(_FakeRandomAccessFile_5(
+        returnValue: _i4.Future<_i2.RandomAccessFile>.value(_FakeRandomAccessFile_5(
           this,
           Invocation.method(
             #open,
@@ -426,8 +419,7 @@ class MockFile extends _i1.Mock implements _i2.File {
       ) as _i4.Future<_i2.RandomAccessFile>);
 
   @override
-  _i2.RandomAccessFile openSync({_i2.FileMode? mode = _i2.FileMode.read}) =>
-      (super.noSuchMethod(
+  _i2.RandomAccessFile openSync({_i2.FileMode? mode = _i2.FileMode.read}) => (super.noSuchMethod(
         Invocation.method(
           #openSync,
           [],
@@ -505,9 +497,7 @@ class MockFile extends _i1.Mock implements _i2.File {
       ) as _i6.Uint8List);
 
   @override
-  _i4.Future<String> readAsString(
-          {_i5.Encoding? encoding = const _i5.Utf8Codec()}) =>
-      (super.noSuchMethod(
+  _i4.Future<String> readAsString({_i5.Encoding? encoding = const _i5.Utf8Codec()}) => (super.noSuchMethod(
         Invocation.method(
           #readAsString,
           [],
@@ -524,8 +514,7 @@ class MockFile extends _i1.Mock implements _i2.File {
       ) as _i4.Future<String>);
 
   @override
-  String readAsStringSync({_i5.Encoding? encoding = const _i5.Utf8Codec()}) =>
-      (super.noSuchMethod(
+  String readAsStringSync({_i5.Encoding? encoding = const _i5.Utf8Codec()}) => (super.noSuchMethod(
         Invocation.method(
           #readAsStringSync,
           [],
@@ -542,9 +531,7 @@ class MockFile extends _i1.Mock implements _i2.File {
       ) as String);
 
   @override
-  _i4.Future<List<String>> readAsLines(
-          {_i5.Encoding? encoding = const _i5.Utf8Codec()}) =>
-      (super.noSuchMethod(
+  _i4.Future<List<String>> readAsLines({_i5.Encoding? encoding = const _i5.Utf8Codec()}) => (super.noSuchMethod(
         Invocation.method(
           #readAsLines,
           [],
@@ -554,9 +541,7 @@ class MockFile extends _i1.Mock implements _i2.File {
       ) as _i4.Future<List<String>>);
 
   @override
-  List<String> readAsLinesSync(
-          {_i5.Encoding? encoding = const _i5.Utf8Codec()}) =>
-      (super.noSuchMethod(
+  List<String> readAsLinesSync({_i5.Encoding? encoding = const _i5.Utf8Codec()}) => (super.noSuchMethod(
         Invocation.method(
           #readAsLinesSync,
           [],
@@ -809,8 +794,7 @@ class MockDirectory extends _i1.Mock implements _i2.Directory {
       ) as _i2.Directory);
 
   @override
-  _i4.Future<_i2.Directory> create({bool? recursive = false}) =>
-      (super.noSuchMethod(
+  _i4.Future<_i2.Directory> create({bool? recursive = false}) => (super.noSuchMethod(
         Invocation.method(
           #create,
           [],
@@ -927,15 +911,13 @@ class MockDirectory extends _i1.Mock implements _i2.Directory {
       ) as _i2.Directory);
 
   @override
-  _i4.Future<_i2.FileSystemEntity> delete({bool? recursive = false}) =>
-      (super.noSuchMethod(
+  _i4.Future<_i2.FileSystemEntity> delete({bool? recursive = false}) => (super.noSuchMethod(
         Invocation.method(
           #delete,
           [],
           {#recursive: recursive},
         ),
-        returnValue:
-            _i4.Future<_i2.FileSystemEntity>.value(_FakeFileSystemEntity_3(
+        returnValue: _i4.Future<_i2.FileSystemEntity>.value(_FakeFileSystemEntity_3(
           this,
           Invocation.method(
             #delete,

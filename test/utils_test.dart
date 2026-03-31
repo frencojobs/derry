@@ -271,6 +271,66 @@ c:
     });
   });
 
+  group('collectVariables', () {
+    test('collects top-level (variables)', () {
+      expect(
+        collectVariables({
+          variablesDefinitionKey: {'OUTPUT': 'build', 'MODE': 'release'},
+          'build': 'dart build',
+        }),
+        equals({'OUTPUT': 'build', 'MODE': 'release'}),
+      );
+    });
+
+    test('collects nested (variables)', () {
+      expect(
+        collectVariables({
+          'group': {
+            variablesDefinitionKey: {'DIR': 'packages/ui'},
+            scriptsDefinitionKey: 'echo done',
+          },
+        }),
+        equals({'DIR': 'packages/ui'}),
+      );
+    });
+
+    test('later definitions override earlier ones', () {
+      expect(
+        collectVariables({
+          variablesDefinitionKey: {'X': 'top'},
+          'group': {
+            variablesDefinitionKey: {'X': 'nested'},
+            scriptsDefinitionKey: 'echo hi',
+          },
+        }),
+        equals({'X': 'nested'}),
+      );
+    });
+  });
+
+  group('substituteVariables', () {
+    test('replaces \${VAR} with value from map', () {
+      expect(
+        substituteVariables('dart build --output \${OUTPUT}', {'OUTPUT': 'build'}),
+        equals('dart build --output build'),
+      );
+    });
+
+    test('leaves unknown \${VAR} unchanged when not in env', () {
+      expect(
+        substituteVariables('echo \${UNKNOWN_VAR_XYZ}', {}),
+        equals('echo \${UNKNOWN_VAR_XYZ}'),
+      );
+    });
+
+    test('map value takes precedence over environment', () {
+      expect(
+        substituteVariables('echo \${PATH}', {'PATH': 'overridden'}),
+        equals('echo overridden'),
+      );
+    });
+  });
+
   test("Reference's from factory should work", () {
     expect(
       Reference.from("\$script_a"),

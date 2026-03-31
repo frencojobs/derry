@@ -1,7 +1,15 @@
 import 'package:derry/bindings.dart' as bindings;
 import 'package:derry/error.dart' show DerryError, ErrorCode;
 import 'package:derry/utils.dart'
-    show Definition, JsonMap, JsonMapExtension, Reference, referencePrefix, scriptsDefinitionKey;
+    show
+        Definition,
+        JsonMap,
+        JsonMapExtension,
+        Reference,
+        collectVariables,
+        referencePrefix,
+        scriptsDefinitionKey,
+        substituteVariables;
 
 /// Join a list of [String] with Space as delimiter.
 String _joinStrings(List<String> list) => list.map((s) => s.trim()).join(' ');
@@ -88,6 +96,14 @@ class ScriptsRegistry {
   /// used as a mean of memoization.
   static Map<String, Reference> references = {};
 
+  /// Lazily-collected variable map from all `(variables)` sections.
+  static Map<String, String>? variables;
+
+  /// Returns the collected variable map, building it lazily on first call.
+  Map<String, String> getVariables() {
+    return variables ??= collectVariables(scripts!);
+  }
+
   /// Compute [Reference] parts from a script string.
   Reference getReference(String scriptString) {
     return references[scriptString] ??= Reference.from(scriptString);
@@ -119,7 +135,9 @@ class ScriptsRegistry {
         );
       } else {
         // replace all \$ with $, they are not valid references
-        final normalizedScript = script.replaceAll('\\$referencePrefix', referencePrefix);
+        var normalizedScript = script.replaceAll('\\$referencePrefix', referencePrefix);
+        // apply ${VAR} substitution using (variables) definitions and env
+        normalizedScript = substituteVariables(normalizedScript, getVariables());
         exitCode = await bindings.runScript(_joinStrings([normalizedScript, extra]));
       }
     }

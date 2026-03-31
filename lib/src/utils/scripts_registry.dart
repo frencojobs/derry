@@ -1,7 +1,7 @@
 import 'package:derry/bindings.dart' as bindings;
 import 'package:derry/error.dart' show DerryError, ErrorCode;
 import 'package:derry/utils.dart'
-    show JsonMap, JsonMapExtension, Reference, Definition, referencePrefix, scriptsDefinitionKey;
+    show JsonMap, JsonMapExtension, Reference, Definition, referencePrefix, scriptsDefinitionKey, defaultDefinitionKey;
 
 /// Join a list of [String] with Space as delimiter.
 String _joinStrings(List<String> list) => list.map((s) => s.trim()).join(' ');
@@ -71,6 +71,13 @@ class ScriptsRegistry {
         final validity = scripts != null && (scripts is List || scripts is String);
 
         if (!validity) {
+          // check for (default) key to support default scripts in nested groups
+          final defaultScript = scriptFound[defaultDefinitionKey];
+          if (defaultScript != null && (defaultScript is List || defaultScript is String)) {
+            serializedDefinitions[scriptString] = Definition.from(defaultScript);
+            return serializedDefinitions[scriptString]!;
+          }
+
           throw DerryError(
             type: ErrorCode.invalidScript,
             body: {'script': scriptString, 'paths': getPaths()},

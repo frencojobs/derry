@@ -149,9 +149,11 @@ void main() {
         final pubspec = Pubspec();
 
         // filePath
-        when(mockCurrentDirectory.uri).thenReturn(Uri.file("current-directory-path"));
+        when(mockCurrentDirectory.uri)
+            .thenReturn(Uri.file("current-directory-path"));
         when(mockCurrentDirectory.path).thenReturn("current-directory-path");
-        expect(Pubspec.filePath, equals(path.join("current-directory-path", pubspecFileName)));
+        expect(Pubspec.filePath,
+            equals(path.join("current-directory-path", pubspecFileName)));
 
         // content
         const mockPubspecContent = """
@@ -159,7 +161,8 @@ name: test
 version: 0.0.0""";
         const mockPubspecMap = {"name": "test", "version": "0.0.0"};
         when(mockFile.exists()).thenAnswer((_) => Future.value(true));
-        when(mockFile.readAsString()).thenAnswer((_) => Future.value(mockPubspecContent));
+        when(mockFile.readAsString())
+            .thenAnswer((_) => Future.value(mockPubspecContent));
 
         expect(Pubspec.content, equals(null));
         expect(
@@ -237,7 +240,8 @@ c:
           "c": ["d", "e"]
         };
         when(mockFile.exists()).thenAnswer((_) => Future.value(true));
-        when(mockFile.readAsString()).thenAnswer((_) => Future.value(mockScriptsFile));
+        when(mockFile.readAsString())
+            .thenAnswer((_) => Future.value(mockScriptsFile));
 
         expect(await pubspec.getScripts(), equals(mockScriptsMap));
         expect(Pubspec.scripts, equals(mockScriptsMap));
@@ -414,6 +418,59 @@ c:
         ScriptsRegistry.references["\$script_a"],
         equals(Reference.from("\$script_a")),
       );
+    });
+
+    test("getAliasMap collects top-level aliases", () {
+      ScriptsRegistry.scripts = {
+        "install": {
+          aliasesDefinitionKey: ["i", "in"],
+          scriptsDefinitionKey: "dart pub get",
+        }
+      };
+      ScriptsRegistry.aliasMap = null; // clear cache
+
+      expect(
+        registry.getAliasMap(),
+        equals({"i": "install", "in": "install"}),
+      );
+
+      ScriptsRegistry.scripts = sampleScriptsMap;
+      ScriptsRegistry.aliasMap = null;
+    });
+
+    test("getAliasMap collects nested aliases", () {
+      ScriptsRegistry.scripts = {
+        "platform": {
+          "linux": {
+            aliasesDefinitionKey: "lin",
+            scriptsDefinitionKey: "echo linux",
+          }
+        }
+      };
+      ScriptsRegistry.aliasMap = null;
+
+      expect(
+        registry.getAliasMap(),
+        equals({"platform lin": "platform linux"}),
+      );
+
+      ScriptsRegistry.scripts = sampleScriptsMap;
+      ScriptsRegistry.aliasMap = null;
+    });
+
+    test("getAliasMap handles string alias (not list)", () {
+      ScriptsRegistry.scripts = {
+        "install": {
+          aliasesDefinitionKey: "i",
+          scriptsDefinitionKey: "dart pub get",
+        }
+      };
+      ScriptsRegistry.aliasMap = null;
+
+      expect(registry.getAliasMap(), equals({"i": "install"}));
+
+      ScriptsRegistry.scripts = sampleScriptsMap;
+      ScriptsRegistry.aliasMap = null;
     });
 
     // todo: to add tests for runScript

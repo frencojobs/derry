@@ -2,6 +2,7 @@ import 'package:derry/bindings.dart' as bindings;
 import 'package:derry/error.dart' show DerryError, ErrorCode;
 import 'package:derry/utils.dart'
     show JsonMap, JsonMapExtension, Reference, Definition, referencePrefix, scriptsDefinitionKey;
+import 'package:derry/src/utils/positional_args.dart' show applyPositionalArgs;
 
 /// Join a list of [String] with Space as delimiter.
 String _joinStrings(List<String> list) => list.map((s) => s.trim()).join(' ');
@@ -120,7 +121,8 @@ class ScriptsRegistry {
       } else {
         // replace all \$ with $, they are not valid references
         final normalizedScript = script.replaceAll('\\$referencePrefix', referencePrefix);
-        exitCode = await bindings.runScript(_joinStrings([normalizedScript, extra]));
+        final positional = applyPositionalArgs(normalizedScript, extra);
+        exitCode = await bindings.runScript(_joinStrings([positional.key, positional.value]));
       }
     }
 

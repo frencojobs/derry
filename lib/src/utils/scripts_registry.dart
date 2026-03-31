@@ -1,7 +1,7 @@
 import 'package:derry/bindings.dart' as bindings;
 import 'package:derry/error.dart' show DerryError, ErrorCode;
 import 'package:derry/utils.dart'
-    show JsonMap, JsonMapExtension, Reference, Definition, referencePrefix, scriptsDefinitionKey;
+    show Definition, JsonMap, JsonMapExtension, Reference, currentPlatformKey, referencePrefix, scriptsDefinitionKey;
 
 /// Join a list of [String] with Space as delimiter.
 String _joinStrings(List<String> list) => list.map((s) => s.trim()).join(' ');
@@ -67,6 +67,16 @@ class ScriptsRegistry {
 
       // for when script is a map
       if (scriptFound is Map) {
+        // check for a platform-specific script first
+        final platformKey = currentPlatformKey;
+        if (platformKey != null) {
+          final platformScripts = scriptFound[platformKey];
+          if (platformScripts != null && (platformScripts is List || platformScripts is String)) {
+            serializedDefinitions[scriptString] = Definition.from(platformScripts);
+            return serializedDefinitions[scriptString]!;
+          }
+        }
+
         final scripts = scriptFound[scriptsDefinitionKey];
         final validity = scripts != null && (scripts is List || scripts is String);
 

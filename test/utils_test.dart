@@ -1,4 +1,4 @@
-import 'dart:io' show File, Directory, IOOverrides;
+import 'dart:io' show Directory, File, IOOverrides;
 
 import 'package:derry/error.dart';
 import 'package:derry/utils.dart';
@@ -7,7 +7,7 @@ import 'package:mockito/mockito.dart';
 import 'package:path/path.dart' as path;
 import 'package:test/test.dart';
 
-@GenerateNiceMocks([MockSpec<File>(), MockSpec<Directory>()])
+@GenerateMocks([File, Directory])
 import './utils_test.mocks.dart';
 
 void main() {
@@ -149,6 +149,7 @@ void main() {
         final pubspec = Pubspec();
 
         // filePath
+        when(mockCurrentDirectory.uri).thenReturn(Uri.file("current-directory-path"));
         when(mockCurrentDirectory.path).thenReturn("current-directory-path");
         expect(Pubspec.filePath, equals(path.join("current-directory-path", pubspecFileName)));
 
@@ -270,6 +271,66 @@ c:
     });
   });
 
+  group('collectVariables', () {
+    test('collects top-level (variables)', () {
+      expect(
+        collectVariables({
+          variablesDefinitionKey: {'OUTPUT': 'build', 'MODE': 'release'},
+          'build': 'dart build',
+        }),
+        equals({'OUTPUT': 'build', 'MODE': 'release'}),
+      );
+    });
+
+    test('collects nested (variables)', () {
+      expect(
+        collectVariables({
+          'group': {
+            variablesDefinitionKey: {'DIR': 'packages/ui'},
+            scriptsDefinitionKey: 'echo done',
+          },
+        }),
+        equals({'DIR': 'packages/ui'}),
+      );
+    });
+
+    test('later definitions override earlier ones', () {
+      expect(
+        collectVariables({
+          variablesDefinitionKey: {'X': 'top'},
+          'group': {
+            variablesDefinitionKey: {'X': 'nested'},
+            scriptsDefinitionKey: 'echo hi',
+          },
+        }),
+        equals({'X': 'nested'}),
+      );
+    });
+  });
+
+  group('substituteVariables', () {
+    test('replaces \${VAR} with value from map', () {
+      expect(
+        substituteVariables('dart build --output \${OUTPUT}', {'OUTPUT': 'build'}),
+        equals('dart build --output build'),
+      );
+    });
+
+    test('leaves unknown \${VAR} unchanged when not in env', () {
+      expect(
+        substituteVariables('echo \${UNKNOWN_VAR_XYZ}', {}),
+        equals('echo \${UNKNOWN_VAR_XYZ}'),
+      );
+    });
+
+    test('map value takes precedence over environment', () {
+      expect(
+        substituteVariables('echo \${PATH}', {'PATH': 'overridden'}),
+        equals('echo overridden'),
+      );
+    });
+  });
+
   test("Reference's from factory should work", () {
     expect(
       Reference.from("\$script_a"),
@@ -341,7 +402,7 @@ c:
     test("getDefinition errors throw", () {
       // when script doesn't exist at all
       expect(
-        () async => registry.getDefinition("script_b"),
+        () => registry.getDefinition("script_b"),
         throwsA(
           equals(
             DerryError(
@@ -355,7 +416,7 @@ c:
       // when script exist but of invalid type
       ScriptsRegistry.scripts = {"script_c": 0}; // force update for test
       expect(
-        () async => registry.getDefinition("script_c"),
+        () => registry.getDefinition("script_c"),
         throwsA(
           equals(
             DerryError(
@@ -371,7 +432,7 @@ c:
       // when (scripts) is null
       ScriptsRegistry.scripts = {"script_d": {}}; // force update for test
       expect(
-        () async => registry.getDefinition("script_d"),
+        () => registry.getDefinition("script_d"),
         throwsA(
           equals(
             DerryError(
@@ -389,7 +450,7 @@ c:
         }
       }; // force update for test
       expect(
-        () async => registry.getDefinition("script_e"),
+        () => registry.getDefinition("script_e"),
         throwsA(
           equals(
             DerryError(

@@ -5,19 +5,18 @@ name: Compile blobs
 jobs:
   build_linux_x64:
     name: Build for Linux x64
-    # ubuntu-20.04 ships with GLIBC 2.31, giving maximum compatibility
-    # with older distros (Debian 11, Ubuntu 20.04+). See issue #73.
-    runs-on: ubuntu-20.04
+    # ubuntu-22.04 ships with GLIBC 2.35; ubuntu-20.04 is retired (EOL Apr 2025).
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
 
-      - uses: dart-lang/setup-dart@v1
-
       - uses: dtolnay/rust-toolchain@stable
 
-      - run: dart pub global activate --source path .
+      - name: Build Rust library
+        run: cd native && cargo build --release
 
-      - run: dart pub global run merry build linux-x64
+      - name: Copy blob
+        run: cp native/target/release/libderry.so lib/src/blobs/linux_x64.so
 
       - uses: actions/upload-artifact@v4
         with:
@@ -26,17 +25,20 @@ jobs:
 
   build_macos_x64:
     name: Build for macOS x64
-    runs-on: macos-13
+    # macos-13 (Intel) is retired; cross-compile from macos-latest (ARM) instead.
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
 
-      - uses: dart-lang/setup-dart@v1
-
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-apple-darwin
 
-      - run: dart pub global activate --source path .
+      - name: Build Rust library (x86_64)
+        run: cd native && cargo build --release --target x86_64-apple-darwin
 
-      - run: dart pub global run merry build macos-x64
+      - name: Copy blob
+        run: cp native/target/x86_64-apple-darwin/release/libderry.dylib lib/src/blobs/macos_x64.dylib
 
       - uses: actions/upload-artifact@v4
         with:
@@ -49,13 +51,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: dart-lang/setup-dart@v1
-
       - uses: dtolnay/rust-toolchain@stable
 
-      - run: dart pub global activate --source path .
+      - name: Build Rust library
+        run: cd native && cargo build --release
 
-      - run: dart pub global run merry build macos-arm64
+      - name: Copy blob
+        run: cp native/target/release/libderry.dylib lib/src/blobs/macos_arm64.dylib
 
       - uses: actions/upload-artifact@v4
         with:
@@ -68,13 +70,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: dart-lang/setup-dart@v1
-
       - uses: dtolnay/rust-toolchain@stable
 
-      - run: dart pub global activate --source path .
+      - name: Build Rust library
+        run: cd native && cargo build --release
+        shell: bash
 
-      - run: dart pub global run merry build windows-x64
+      # Use PowerShell Copy-Item to avoid the CMD COPY file-lock issue
+      # that occurs when derry.dll is already open by the Dart runtime.
+      - name: Copy blob
+        run: Copy-Item "native\target\release\derry.dll" "lib\src\blobs\windows_x64.dll" -Force
+        shell: pwsh
 
       - uses: actions/upload-artifact@v4
         with:

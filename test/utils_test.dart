@@ -1,4 +1,4 @@
-import 'dart:io' show File, Directory, IOOverrides, Platform;
+import 'dart:io' show Directory, File, IOOverrides, Platform;
 
 import 'package:derry/error.dart';
 import 'package:derry/utils.dart';
@@ -7,7 +7,7 @@ import 'package:mockito/mockito.dart';
 import 'package:path/path.dart' as path;
 import 'package:test/test.dart';
 
-@GenerateNiceMocks([MockSpec<File>(), MockSpec<Directory>()])
+@GenerateMocks([File, Directory])
 import './utils_test.mocks.dart';
 
 void main() {
@@ -149,6 +149,7 @@ void main() {
         final pubspec = Pubspec();
 
         // filePath
+        when(mockCurrentDirectory.uri).thenReturn(Uri.file("current-directory-path"));
         when(mockCurrentDirectory.path).thenReturn("current-directory-path");
         expect(Pubspec.filePath, equals(path.join("current-directory-path", pubspecFileName)));
 

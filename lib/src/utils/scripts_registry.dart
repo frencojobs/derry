@@ -1,7 +1,9 @@
 import 'package:derry/bindings.dart' as bindings;
 import 'package:derry/error.dart' show DerryError, ErrorCode;
+import 'dart:io' show Platform;
+
 import 'package:derry/utils.dart'
-    show JsonMap, JsonMapExtension, Reference, Definition, referencePrefix, scriptsDefinitionKey;
+    show JsonMap, JsonMapExtension, Reference, Definition, referencePrefix, scriptsDefinitionKey, workdirDefinitionKey;
 
 /// Join a list of [String] with Space as delimiter.
 String _joinStrings(List<String> list) => list.map((s) => s.trim()).join(' ');
@@ -119,7 +121,12 @@ class ScriptsRegistry {
         );
       } else {
         // replace all \$ with $, they are not valid references
-        final normalizedScript = script.replaceAll('\\$referencePrefix', referencePrefix);
+        var normalizedScript = script.replaceAll('\\$referencePrefix', referencePrefix);
+        // prepend cd if a workdir is specified
+        if (definition.workdir != null) {
+          final cdCmd = Platform.isWindows ? 'cd /d "${definition.workdir}" &&' : 'cd "${definition.workdir}" &&';
+          normalizedScript = '$cdCmd $normalizedScript';
+        }
         exitCode = await bindings.runScript(_joinStrings([normalizedScript, extra]));
       }
     }

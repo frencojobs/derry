@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:equatable/equatable.dart';
 
 /// Key used to define script description.
@@ -5,6 +7,19 @@ const String descriptionDefinitionKey = '(description)';
 
 /// Key used to define scripts.
 const String scriptsDefinitionKey = '(scripts)';
+
+/// Platform-specific script keys.
+const String linuxDefinitionKey = '(linux)';
+const String macosDefinitionKey = '(macos)';
+const String windowsDefinitionKey = '(windows)';
+
+/// Returns the metadata key for the current OS, or `null` on unsupported platforms.
+String? get currentPlatformKey {
+  if (Platform.isLinux) return linuxDefinitionKey;
+  if (Platform.isMacOS) return macosDefinitionKey;
+  if (Platform.isWindows) return windowsDefinitionKey;
+  return null;
+}
 
 /// Parses a list from yaml input.
 ///

@@ -6,6 +6,9 @@ const String descriptionDefinitionKey = '(description)';
 /// Key used to define scripts.
 const String scriptsDefinitionKey = '(scripts)';
 
+/// Key used to define aliases for a script.
+const String aliasesDefinitionKey = '(aliases)';
+
 /// Parses a list from yaml input.
 ///
 /// Can accept a `List` or a `String`.
